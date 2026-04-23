@@ -1,76 +1,85 @@
-name: nginx
-type: service
-icon: nginx
-title: Nginx
+name: "nginx"
+title: "Nginx"
+icon: "nginx"
+type: "service"
+external: false
 scalable: true
-
-options:
-- version: '1.29'
-  tag: '1.29'
-  default: true
-- version: '1.28'
-  tag: '1.28'
-- version: '1.27'
-  tag: '1.27'
-  eol: '2025-06-24T00:00:00+00:00'  
-- version: '1.25'
-  tag: '1.25'
-  eol: '2024-05-29T00:00:00+00:00'
-
-links:
-- name: backend
-  title: Backend
-  required: false
-  env:
-  - name: NGINX_BACKEND_HOST
-    value: '{{link.host}}'
-  - name: NGINX_BACKEND_PORT
-    value: '{{link.port}}'
-  selectors:
-  - type: service
-
-containers:
-- name: nginx
-  image: wodby/nginx
-
-endpoints:
-- name: http
-  ports:
-  - name: http
-    number: 80
-    protocol: http
-    main: true
-
-labels:
-- nginx
-
 build:
   connect: true
   templates:
-  - name: react
-    title: React boilerplate
-    repo: https://github.com/wodby/react-boilerplate
-    branch: main
+    - name: "react"
+      title: "React boilerplate"
+      repo: "https://github.com/wodby/react-boilerplate"
+      branch: "main"
+options:
+  - version: "1.29"
+    tag: "1.29"
+    eol: "0001-01-01T00:00:00Z"
+    default: true
+  - version: "1.28"
+    tag: "1.28"
+    eol: "0001-01-01T00:00:00Z"
+  - version: "1.27"
+    tag: "1.27"
+    eol: "2025-06-24T00:00:00Z"
+  - version: "1.25"
+    tag: "1.25"
+    eol: "2024-05-29T00:00:00Z"
 
-settings:
-- name: docroot
-  title: Nginx docroot subdir
-  var: DOCROOT_SUBDIR
-
+endpoints:
+  - name: "http"
+    main: true
+    ports:
+      - name: "http"
+        number: 80
+        main: true
+        protocol: "http"
+labels:
+  - "nginx"
 env:
-- name: NGINX_SERVER_ROOT
-  value: /var/www/html/$(DOCROOT_SUBDIR)
-
+  - name: "NGINX_SERVER_ROOT"
+    value: "/var/www/html/$(DOCROOT_SUBDIR)"
+    secret: false
+links:
+  - name: "backend"
+    title: "Backend"
+    required: false
+    env:
+      - name: "NGINX_BACKEND_HOST"
+        value: "{{link.host}}"
+        secret: false
+      - name: "NGINX_BACKEND_PORT"
+        value: "{{link.port}}"
+        secret: false
+    selectors:
+      - type: "service"
+integrations:
+  - name: "variable"
+    title: "Variable"
+    type: "variable"
+    multiple: true
+settings:
+  - name: "docroot"
+    title: "Nginx docroot subdir"
+    var: "DOCROOT_SUBDIR"
 helm:
-  name: wodby
-  source: oci://registry-1.docker.io/wodby/nginx
-  chart: oci://registry-1.docker.io/wodby/nginx
-  version: 0.2.0
-  configurations:
-  - container: nginx
-    labels: commonLabels
-    annotations: commonAnnotations
-    env: extraEnvVars
-    resources: resources
-    volumes: extraVolumes
-    mounts: extraVolumeMounts
+  name: "wodby"
+  chart: "oci://registry-1.docker.io/wodby/nginx"
+  version: "0.2.0"
+  source: "oci://registry-1.docker.io/wodby/nginx"
+
+workloads:
+  - id: "main"
+    kind: "deployment"
+    primary: true
+    helm:
+      annotations: "commonAnnotations"
+      labels: "commonLabels"
+      volumes: "extraVolumes"
+    containers:
+      - name: "nginx"
+        image: "wodby/nginx"
+        helm:
+          resources: "resources"
+          env: "extraEnvVars"
+          mounts: "extraVolumeMounts"
