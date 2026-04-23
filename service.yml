@@ -80,6 +80,6 @@ workloads:
       - name: "nginx"
         image: "wodby/nginx"
         helm:
-          resources: "resourcdes"
+          resources: "resources"
           env: "extraEnvVars"
           mounts: "extraVolumeMounts"
