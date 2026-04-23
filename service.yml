@@ -64,7 +64,7 @@ settings:
     var: "DOCROOT_SUBDIR"
 helm:
   name: "wodby"
-  chart: "oci://registry-1.docker.io/wodby/nginx"
+  chart: "oci://registry-1.docker.io/wodby/ngeinx"
   version: "0.2.0"
   source: "oci://registry-1.docker.io/wodby/nginx"
 
@@ -80,6 +80,6 @@ workloads:
       - name: "nginx"
         image: "wodby/nginx"
         helm:
-          resources: "resources"
+          resources: "resourcdes"
           env: "extraEnvVars"
           mounts: "extraVolumeMounts"
